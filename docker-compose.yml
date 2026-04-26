@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  hyperion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperion-runtime
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./models:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - RUST_LOG=hyperion=info
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

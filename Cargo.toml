@@ -1,0 +1,57 @@
+[package]
+name = "hyperion"
+version = "0.1.0"
+edition = "2021"
+description = "Lean, concurrent local LLM runtime with dynamic VRAM scaling and JIT PTX compilation"
+license = "MIT"
+build = "build.rs"
+
+[[bin]]
+name = "hyperion"
+path = "src/main.rs"
+
+[dependencies]
+# --- Async Runtime & Web ---
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["json", "macros"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# --- Serialization ---
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# --- Memory-mapped I/O ---
+memmap2 = "0.9"
+
+# --- GPU Interop (raw driver API, no cuBLAS) ---
+# We use raw bindings via cc/bindgen; no bloated CUDA runtime crate.
+
+# --- Logging ---
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# --- Misc ---
+uuid = { version = "1", features = ["v4"] }
+bytes = "1"
+parking_lot = "0.12"
+dashmap = "5"
+crossbeam = "0.8"
+anyhow = "1"
+thiserror = "1"
+futures = "0.3"
+tokio-stream = "0.1"
+pin-project-lite = "0.2"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
